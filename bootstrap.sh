@@ -39,7 +39,7 @@ kubectl apply -f .infrastructure/deployment.yml
 kubectl apply -f .infrastructure/hpa.yml
 
 echo "Applying Ingress..."
-kubectl apply -f ./infrastructure/ingress/ingress.yml
+kubectl apply -f .infrastructure/ingress/ingress.yml
 
 echo "Waiting for ToDo app..."
 kubectl wait --for=condition=Available deployment/todoapp -n mateapp --timeout=120s
