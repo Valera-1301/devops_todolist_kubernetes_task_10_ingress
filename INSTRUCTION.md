@@ -7,14 +7,20 @@
 
 ## Deploy
 
+Create the Kind cluster:
+
+```bash
+kind create cluster --config cluster.yml --name todoapp-cluster
+```
+
+Then run the bootstrap script:
+
 ```bash
 chmod +x bootstrap.sh
 ./bootstrap.sh
 ```
 
 ## Validate Ingress Controller
-
-Check that ingress-nginx is running:
 
 ```bash
 kubectl get pods -n ingress-nginx
@@ -30,7 +36,7 @@ kubectl get ingress -n mateapp
 kubectl describe ingress -n mateapp todoapp-ingress
 ```
 
-Expected: the Ingress has one rule with path `/` pointing to `todoapp-clusterip:8000`.
+Expected: the Ingress has one rule with path `/(.*)` and a rewrite to `/$1`, pointing to `todoapp-clusterip:8000`.
 
 ## Validate Application Access
 
@@ -52,19 +58,11 @@ Expected: HTTP `200 OK` with the ToDo app HTML.
 
 Open the browser developer tools (F12) → Network tab, reload `http://localhost`, and confirm that no requests return `404 Not Found`.
 
-If you see 404 errors for static files (CSS/JS), verify that the Django app is configured to serve static files, or that the Ingress path captures all required routes.
-
 ## Troubleshooting
 
 If `http://localhost` returns 404:
 - Check that the Ingress backend service name matches the actual Service in namespace `mateapp`.
 - Check that the Service selector matches the Pod labels (`app: todolist`).
-- Check that the Pods are `Running` and `Ready`:
-
-```bash
-kubectl get pods -n mateapp -l app=todolist
-```
-
 - Check the ingress-nginx controller logs:
 
 ```bash
